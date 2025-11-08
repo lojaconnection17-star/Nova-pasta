@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineFlix - Catálogo Completo de Filmes Dublados</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00f7ff;
+            --secondary-color: #7a00ff;
+            --dark-bg: #0a0a14;
+            --card-bg: #111222;
+            --text-light: #e0f7fa;
+            --text-gray: #a0a0c0;
+            --glow: 0 0 12px rgba(0, 247, 255, 0.5);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #0f0c29 50%, #1a1a2e 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 20, 0.95);
+            backdrop-filter: blur(8px);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 247, 255, 0.15);
+            box-shadow: var(--glow);
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        
+        .navigation {
+            display: flex;
+            gap: 1.2rem;
+        }
+        
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+        
+        .nav-btn:hover, .nav-btn.active {
+            color: var(--primary-color);
+            background: rgba(0, 247, 255, 0.1);
+        }
+        
+        .nav-btn.active {
+            box-shadow: 0 0 10px rgba(0, 247, 255, 0.4);
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-bar {
+            background: rgba(17, 18, 34, 0.7);
+            border: 1px solid rgba(122, 0, 255, 0.3);
+            border-radius: 30px;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            width: 200px;
+            transition: width 0.3s, border-color 0.3s;
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        .search-bar:focus {
+            outline: none;
+            width: 300px;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 12px rgba(0, 247, 255, 0.3);
+        }
+        
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-radius: 8px;
+            margin-top: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1001;
+            border: 1px solid rgba(122, 0, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .search-suggestions.active {
+            display: block;
+        }
+        
+        .suggestion-item {
+            padding: 0.9rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(122, 0, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .suggestion-item:hover {
+            background: rgba(0, 247, 255, 0.05);
+        }
+        
+        .suggestion-item img {
+            width: 40px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .suggestion-info {
+            flex: 1;
+        }
+        
+        .suggestion-title {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+        
+        .suggestion-category {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+        }
+        
+        .main-content {
+            padding-top: 90px;
+        }
+        
+        .hero-banner {
+            position: relative;
+            height: 70vh;
+            background: linear-gradient(to bottom, rgba(10, 10, 20, 0.7), var(--dark-bg)),
+                        url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: flex-end;
+            padding: 3rem;
+            border-bottom: 1px solid rgba(122, 0, 255, 0.2);
+        }
+        
+        .featured-movie {
+            max-width: 45%;
+        }
+        
+        .featured-title {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            color: white;
+            text-shadow: 0 0 15px rgba(0, 247, 255, 0.7);
+        }
+        
+        .featured-info {
+            display: flex;
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-gray);
+            font-size: 0.95rem;
+        }
+        
+        .featured-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .play-btn, .favorite-btn {
+            border: none;
+            padding: 0.8rem 1.8rem;
+            font-size: 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: var(--transition);
+        }
+        
+        .play-btn {
+            background: linear-gradient(to right, var(--primary-color), #00c3ff);
+            color: #0a0a14;
+            box-shadow: var(--glow);
+        }
+        
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(0, 247, 255, 0.8);
+        }
+        
+        .favorite-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(122, 0, 255, 0.4);
+        }
+        
+        .favorite-btn:hover {
+            background: rgba(122, 0, 255, 0.2);
+        }
+        
+        .favorite-btn.active {
+            background: linear-gradient(to right, var(--secondary-color), #4a00e0);
+            border-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .section-title {
+            font-size: 1.6rem;
+            margin: 2.2rem 0 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--primary-color);
+        }
+        
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            padding: 0 2rem 2rem;
+        }
+        
+        .category-section {
+            margin-bottom: 3.5rem;
+        }
+        
+        .movies-row {
+            display: flex;
+            overflow-x: auto;
+            gap: 1.5rem;
+            padding: 0 2rem 1rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) transparent;
+        }
+        
+        .movies-row::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .movies-row::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        .movie-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            flex: 0 0 auto;
+            width: 200px;
+            position: relative;
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 247, 255, 0.3);
+        }
+        
+        .movie-poster {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 300px;
+            border: 2px solid rgba(122, 0, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: all 0.3s ease;
+        }
+        
+        .movie-card:hover .movie-poster img {
+            transform: scale(1.05);
+        }
+        
+        .movie-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 20, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            padding: 1rem;
+        }
+        
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+        }
+        
+        .play-movie-btn, .info-btn, .favorite-movie-btn {
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+        
+        .play-movie-btn {
+            background: var(--primary-color);
+            color: #0a0a14;
+            font-weight: 600;
+        }
+        
+        .play-movie-btn:hover {
+            background: #00e5ff;
+            transform: scale(1.05);
+        }
+        
+        .info-btn {
+            background: rgba(122, 0, 255, 0.3);
+            color: white;
+        }
+        
+        .info-btn:hover {
+            background: rgba(122, 0, 255, 0.5);
+        }
+        
+        .favorite-movie-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+        
+        .favorite-movie-btn:hover, .favorite-movie-btn.active {
+            background: var(--secondary-color);
+        }
+        
+        .movie-title {
+            margin-top: 0.8rem;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .movie-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-top: 0.3rem;
+        }
+        
+        .movie-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        
+        .movie-year {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+        
+        .dubbed-badge {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 15, 0.95);
+            z-index: 3000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            position: relative;
+            width: 90%;
+            height: 85%;
+            max-width: 1200px;
+            max-height: 700px;
+            margin: 4% auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: -45px;
+            right: 0;
+            color: var(--primary-color);
+            font-size: 2.2rem;
+            cursor: pointer;
+            z-index: 3001;
+            text-shadow: 0 0 10px rgba(0, 247, 255, 0.7);
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            transform: scale(1.1);
+        }
+        
+        .video-player {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 247, 255, 0.4);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .video-player iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .loading {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 250px;
+            font-size: 1.3rem;
+            color: var(--primary-color);
+        }
+        
+        .loading i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-gray);
+        }
+        
+        .empty-state i {
+            font-size: 3.5rem;
+            margin-bottom: 1.2rem;
+            color: var(--secondary-color);
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0a0a14;
+            font-weight: bold;
+            box-shadow: var(--glow);
+        }
+        
+        .rating {
+            display: flex;
+            gap: 2px;
+            margin-top: 0.5rem;
+        }
+        
+        .star {
+            color: #ffc107;
+            font-size: 0.8rem;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 1rem;
+            padding: 0 2rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            background: var(--card-bg);
+            border: 1px solid rgba(122, 0, 255, 0.3);
+            border-radius: 6px;
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            font-family: 'Exo 2', sans-serif;
+            transition: var(--transition);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(0, 247, 255, 0.3);
+        }
+        
+        .movie-frame {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 3px solid;
+            border-image: linear-gradient(45deg, var(--primary-color), var(--secondary-color)) 1;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .navigation {
+                order: 3;
+                width: 100%;
+                overflow-x: auto;
+                justify-content: flex-start;
+            }
+            
+            .search-bar {
+                width: 100%;
+            }
+            
+            .featured-movie {
+                max-width: 100%;
+            }
+            
+            .featured-title {
+                font-size: 1.8rem;
+            }
+            
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                padding: 0 1rem 1rem;
+            }
+            
+            .movie-card {
+                width: 150px;
+            }
+            
+            .movie-poster {
+                height: 225px;
+            }
+            
+            .featured-actions {
+                flex-direction: column;
+            }
+            
+            .play-btn, .favorite-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    <script>
+        class CineFlixApp {
+            constructor() {
+                this.filmes = [];
+                this.categorias = ['Ação', 'Comédia', 'Drama', 'Ficção Científica', 'Terror', 'Romance', 'Aventura', 'Animação', 'Suspense', 'Fantasia'];
+                this.favoritos = new Set();
+                this.carregado = false;
+                this.filtros = {
+                    categoria: 'all',
+                    ano: 'all',
+                    duracao: 'all'
+                };
+            }
+
+            async iniciar() {
+                this.carregarFavoritos();
+                this.criarInterface();
+                this.adicionarEventos();
+                await this.carregarFilmes();
+            }
+
+            async carregarFilmes() {
+                this.mostrarCarregando();
+                try {
+                    await new Promise(r => setTimeout(r, 1500));
+                    
+                    // Catálogo expandido com filmes reais dublados
+                    this.filmes = [
+                        // AÇÃO
+                        { 
+                            id: 'v1', 
+                            titulo: 'Velozes e Furiosos 10', 
+                            categoria: 'Ação', 
+                            url: 'https://www.youtube.com/embed/a1w9x5U88jU', 
+                            ano: 2023, 
+                            duracao: '2:21:00', 
+                            avaliacao: 4.2,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNzZmOTU1ZTEtYzVhNi00NzQxLWI5ZjAtNWNhNjEwY2E3YmZjXkEyXkFqcGdeQXVyODk4OTc3MTY@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v2', 
+                            titulo: 'John Wick 4', 
+                            categoria: 'Ação', 
+                            url: 'https://www.youtube.com/embed/qEVUtrk8_B4', 
+                            ano: 2023, 
+                            duracao: '2:49:00', 
+                            avaliacao: 4.7,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMDExZGMyOTMtMDgyYi00NGIwLWJhMTEtOTdkZGFjNmZiODE4XkEyXkFqcGdeQXVyMjM4NTM5NDY@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v3', 
+                            titulo: 'Missão Impossível 7', 
+                            categoria: 'Ação', 
+                            url: 'https://www.youtube.com/embed/avz06PDqDbM', 
+                            ano: 2023, 
+                            duracao: '2:43:00', 
+                            avaliacao: 4.5,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BYzFiZjc1YzctMDY3Zi00NGE5LTlmNWEtN2Q3OWFjYjY1NGM2XkEyXkFqcGdeQXVyMTUyMTUzNjQ0._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v4', 
+                            titulo: 'The Batman', 
+                            categoria: 'Ação', 
+                            url: 'https://www.youtube.com/embed/rsQEor4y2hg', 
+                            ano: 2022, 
+                            duracao: '2:56:00', 
+                            avaliacao: 4.3,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMDdmMTBiNTYtMDIzNi00NGVlLWIzMDYtZTk3MTQ3NGQxZGEwXkEyXkFqcGdeQXVyMzMwOTU5MDk@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // COMÉDIA
+                        { 
+                            id: 'v5', 
+                            titulo: 'As Branquelas', 
+                            categoria: 'Comédia', 
+                            url: 'https://www.youtube.com/embed/aeVkbNka9HM', 
+                            ano: 2004, 
+                            duracao: '1:49:00', 
+                            avaliacao: 4.2,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTYwMzYwMzk1NF5BMl5BanBnXkFtZTgwMDc0Mzk5MTE@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v6', 
+                            titulo: 'Se Beber, Não Case', 
+                            categoria: 'Comédia', 
+                            url: 'https://www.youtube.com/embed/Xs6_vecSv2Y', 
+                            ano: 2009, 
+                            duracao: '1:40:00', 
+                            avaliacao: 4.4,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTUxMzExNzUzNV5BMl5BanBnXkFtZTgwOTg0ODk0MDE@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v7', 
+                            titulo: 'Gente Grande', 
+                            categoria: 'Comédia', 
+                            url: 'https://www.youtube.com/embed/2l8eHlOqC2c', 
+                            ano: 2010, 
+                            duracao: '1:42:00', 
+                            avaliacao: 4.1,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMjA0ODY5MTA0N15BMl5BanBnXkFtZTcwNjc1MTAxMw@@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v8', 
+                            titulo: 'Escola de Rock', 
+                            categoria: 'Comédia', 
+                            url: 'https://www.youtube.com/embed/oTi-_7P0SmA', 
+                            ano: 2003, 
+                            duracao: '1:48:00', 
+                            avaliacao: 4.5,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTI3NTM3NTA1M15BMl5BanBnXkFtZTYwNjk1NTc5._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // DRAMA
+                        { 
+                            id: 'v9', 
+                            titulo: 'O Poderoso Chefão', 
+                            categoria: 'Drama', 
+                            url: 'https://www.youtube.com/embed/UaVTIH8mujA', 
+                            ano: 1972, 
+                            duracao: '2:55:00', 
+                            avaliacao: 4.9,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BM2MyNjYxNmUtYTAwNi00MTYxLWJmNWYtYzZlODY3ZTk3OTFlXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v10', 
+                            titulo: 'Forrest Gump', 
+                            categoria: 'Drama', 
+                            url: 'https://www.youtube.com/embed/bLvqoHBptjg', 
+                            ano: 1994, 
+                            duracao: '2:22:00', 
+                            avaliacao: 4.8,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNWIwODRlZTUtY2U3ZS00Yzg1LWJhNzYtMmZiYmEyNmU1NjMzXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v11', 
+                            titulo: 'Cidadão Kane', 
+                            categoria: 'Drama', 
+                            url: 'https://www.youtube.com/embed/8dxh3lwdOFw', 
+                            ano: 1941, 
+                            duracao: '1:59:00', 
+                            avaliacao: 4.7,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BYjBiOTYxZWItMzdiZi00NjlkLWIzZTYtYmFhZjhiMTljOTdkXkEyXkFqcGdeQXVyNzkwMjQ5NzM@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v12', 
+                            titulo: 'Clube da Luta', 
+                            categoria: 'Drama', 
+                            url: 'https://www.youtube.com/embed/SUXWAEX2jlg', 
+                            ano: 1999, 
+                            duracao: '2:19:00', 
+                            avaliacao: 4.6,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNDIzNDU0YzEtYzE5Ni00ZjlkLTk5ZjgtNjM3NWE4YzA3Nzk3XkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // FICÇÃO CIENTÍFICA
+                        { 
+                            id: 'v13', 
+                            titulo: 'Interestelar', 
+                            categoria: 'Ficção Científica', 
+                            url: 'https://www.youtube.com/embed/mbbPSq63yuM', 
+                            ano: 2014, 
+                            duracao: '2:49:00', 
+                            avaliacao: 4.7,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDktN2IxOS00OGEyLWFmMjktY2FiMmZkNWIyODZiXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v14', 
+                            titulo: 'Matrix', 
+                            categoria: 'Ficção Científica', 
+                            url: 'https://www.youtube.com/embed/vKQi3bBA1y8', 
+                            ano: 1999, 
+                            duracao: '2:16:00', 
+                            avaliacao: 4.6,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNzQzOTk3OTAtNDQ0Zi00ZTVkLWI0MTEtMDllZjNkYzNjNTc4L2ltYWdlXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v15', 
+                            titulo: 'Blade Runner 2049', 
+                            categoria: 'Ficção Científica', 
+                            url: 'https://www.youtube.comembed/gCcx85zbxz4', 
+                            ano: 2017, 
+                            duracao: '2:44:00', 
+                            avaliacao: 4.5,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNzA1Njg4NzYxOV5BMl5BanBnXkFtZTgwODk5NjU3MzI@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v16', 
+                            titulo: 'O Exterminador do Futuro 2', 
+                            categoria: 'Ficção Científica', 
+                            url: 'https://www.youtube.com/embed/7QXDPzx71jQ', 
+                            ano: 1991, 
+                            duracao: '2:17:00', 
+                            avaliacao: 4.8,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMGU2NzRmZjUtOGUxYS00ZjdjLWEwZWItY2NlM2JhNjkxNTFmXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // TERROR
+                        { 
+                            id: 'v17', 
+                            titulo: 'Invocação do Mal', 
+                            categoria: 'Terror', 
+                            url: 'https://www.youtube.com/embed/k10ETZ41q5o', 
+                            ano: 2013, 
+                            duracao: '1:52:00', 
+                            avaliacao: 4.1,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTM3NjA1NDMyMV5BMl5BanBnXkFtZTcwMDQzNDMzOQ@@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v18', 
+                            titulo: 'O Iluminado', 
+                            categoria: 'Terror', 
+                            url: 'https://www.youtube.com/embed/S014oGZiSdI', 
+                            ano: 1980, 
+                            duracao: '2:26:00', 
+                            avaliacao: 4.5,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BZWFlYmY2MGEtZjVkYS00YzU4LTg0YjQtYzY1ZGE3NTA5NGQxXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v19', 
+                            titulo: 'O Chamado', 
+                            categoria: 'Terror', 
+                            url: 'https://www.youtube.com/embed/yzR2GY-ew8I', 
+                            ano: 2002, 
+                            duracao: '1:55:00', 
+                            avaliacao: 4.0,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNDcxN2I3NzYtYTk2Ny00YjU0LWE0ZWQtY2EyYmFkZTMzZDAzXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v20', 
+                            titulo: 'Corra!', 
+                            categoria: 'Terror', 
+                            url: 'https://www.youtube.com/embed/sRfnevzM9kQ', 
+                            ano: 2017, 
+                            duracao: '1:44:00', 
+                            avaliacao: 4.8,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMjUxMjQ5NjI0NF5BMl5BanBnXkFtZTgwNzc2Mzc5MTI@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // ROMANCE
+                        { 
+                            id: 'v21', 
+                            titulo: 'Titanic', 
+                            categoria: 'Romance', 
+                            url: 'https://www.youtube.com/embed/ZQ6klONCq4s', 
+                            ano: 1997, 
+                            duracao: '3:15:00', 
+                            avaliacao: 4.3,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMDdmZGU3NDQtY2E5My00ZTliLWIzOTUtMTY4ZGI1YjdiNjk3XkEyXkFqcGdeQXVyNTA4NzY1MzY@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v22', 
+                            titulo: 'Diário de uma Paixão', 
+                            categoria: 'Romance', 
+                            url: 'https://www.youtube.com/embed/BV6gRfms4K4', 
+                            ano: 2004, 
+                            duracao: '2:03:00', 
+                            avaliacao: 4.0,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTk2MjcxMDU4NV5BMl5BanBnXkFtZTgwMTE2Mzg5MTE@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v23', 
+                            titulo: 'A Culpa é das Estrelas', 
+                            categoria: 'Romance', 
+                            url: 'https://www.youtube.com/embed/B0p4LgeJf8o', 
+                            ano: 2014, 
+                            duracao: '2:06:00', 
+                            avaliacao: 4.2,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNTVkMTFiZWItOTFkOC00Yzc0LTg5MDQtN2JlZWE1ZGRlZWI2XkEyXkFqcGdeQXVyNTIzOTk5ODM@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v24', 
+                            titulo: 'Simplesmente Acontece', 
+                            categoria: 'Romance', 
+                            url: 'https://www.youtube.com/embed/z9j6zx5Vj8c', 
+                            ano: 2014, 
+                            duracao: '1:42:00', 
+                            avaliacao: 4.1,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTQ2MjQzZTQtZmRmZS00Mjk4LTg3Y2UtMjA2ODk4MjYzZGRmXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // AVENTURA
+                        { 
+                            id: 'v25', 
+                            titulo: 'Indiana Jones e os Caçadores da Arca Perdida', 
+                            categoria: 'Aventura', 
+                            url: 'https://www.youtube.com/embed/Rh_BJXG1-44', 
+                            ano: 1981, 
+                            duracao: '1:55:00', 
+                            avaliacao: 4.3,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNTU2ODkyY2MtMjU1NC00NjE1LWEzYjgtMWQ3MzRhMTE0NDc0XkEyXkFqcGdeQXVyMjM4MzQ4OTQ@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v26', 
+                            titulo: 'Jurassic Park', 
+                            categoria: 'Aventura', 
+                            url: 'https://www.youtube.com/embed/QWBKEmWWL38', 
+                            ano: 1993, 
+                            duracao: '2:07:00', 
+                            avaliacao: 4.4,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMjM2MDgxMDg0Nl5BMl5BanBnXkFtZTgwNTM2OTM5NDE@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v27', 
+                            titulo: 'Piratas do Caribe', 
+                            categoria: 'Aventura', 
+                            url: 'https://www.youtube.com/embed/naQr0uTrH_s', 
+                            ano: 2003, 
+                            duracao: '2:23:00', 
+                            avaliacao: 4.2,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNGYyZGM5MGMtYTY2Ni00M2Y1LWIzNjQtYWUzM2VlNGVhMDNhXkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v28', 
+                            titulo: 'Avatar', 
+                            categoria: 'Aventura', 
+                            url: 'https://www.youtube.com/embed/d9MyW72ELq0', 
+                            ano: 2009, 
+                            duracao: '2:42:00', 
+                            avaliacao: 4.5,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BZDA0OGQxNTItMDZkMC00N2UyLTg3MzMtYTJmNjg3Nzk5MzRiXkEyXkFqcGdeQXVyMjUzOTY1NTc@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // ANIMAÇÃO
+                        { 
+                            id: 'v29', 
+                            titulo: 'Toy Story', 
+                            categoria: 'Animação', 
+                            url: 'https://www.youtube.com/embed/v-PjgYDrg70', 
+                            ano: 1995, 
+                            duracao: '1:21:00', 
+                            avaliacao: 4.8,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMDU2ZWJlMjktMTRhMy00ZTA5LWEzNDgtYmNmZTEwZTViZWJkXkEyXkFqcGdeQXVyNDQ2OTk4MzI@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v30', 
+                            titulo: 'Frozen', 
+                            categoria: 'Animação', 
+                            url: 'https://www.youtube.com/embed/TbQm5doF_Uc', 
+                            ano: 2013, 
+                            duracao: '1:42:00', 
+                            avaliacao: 4.3,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTQ1MjQwMTE5OF5BMl5BanBnXkFtZTgwNjk3MTcyMDE@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v31', 
+                            titulo: 'Shrek', 
+                            categoria: 'Animação', 
+                            url: 'https://www.youtube.com/embed/CwXOrWvPBPk', 
+                            ano: 2001, 
+                            duracao: '1:30:00', 
+                            avaliacao: 4.6,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BOGZhM2FhNTItODAzNi00YjA0LWEyN2UtNjJlYWQzYzU1MDg5L2ltYWdlL2ltYWdlXkEyXkFqcGdeQXVyMTQxNzMzNDI@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v32', 
+                            titulo: 'Procurando Nemo', 
+                            categoria: 'Animação', 
+                            url: 'https://www.youtube.com/embed/2zLkasScy7A', 
+                            ano: 2003, 
+                            duracao: '1:40:00', 
+                            avaliacao: 4.7,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BZTAzNWZlNmUtZDEzYi00ZjA5LWIwYjEtZGM1NWE1MjE4YWRhXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // SUSPENSE
+                        { 
+                            id: 'v33', 
+                            titulo: 'Garota Exemplar', 
+                            categoria: 'Suspense', 
+                            url: 'https://www.youtube.com/embed/2-_-1nJf8Vg', 
+                            ano: 2014, 
+                            duracao: '2:29:00', 
+                            avaliacao: 4.4,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTk0MDQ3MzAzOV5BMl5BanBnXkFtZTgwNzU1NzE3MjE@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v34', 
+                            titulo: 'Seven: Os Sete Crimes Capitais', 
+                            categoria: 'Suspense', 
+                            url: 'https://www.youtube.com/embed/znmZoVkCjpI', 
+                            ano: 1995, 
+                            duracao: '2:07:00', 
+                            avaliacao: 4.8,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BOTUwODM5MTctZjczMi00OTk4LTg3NWUtNmVhMTAzNTNjYjcyXkEyXkFqcGdeQXVyNjU0OTQ0OTY@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v35', 
+                            titulo: 'Os Infiltrados', 
+                            categoria: 'Suspense', 
+                            url: 'https://www.youtube.com/embed/iojhqm0JTW4', 
+                            ano: 2006, 
+                            duracao: '2:31:00', 
+                            avaliacao: 4.5,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTI1MTY2OTIxNV5BMl5BanBnXkFtZTYwNjQ4NjY3._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v36', 
+                            titulo: 'Zumbilândia', 
+                            categoria: 'Suspense', 
+                            url: 'https://www.youtube.com/embed/8m9EVP8X7N8', 
+                            ano: 2009, 
+                            duracao: '1:28:00', 
+                            avaliacao: 4.2,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTU5MDg0NTQ1N15BMl5BanBnXkFtZTcwMjA4Mjg3Mg@@._V1_FMjpg_UX1000_.jpg'
+                        },
+
+                        // FANTASIA
+                        { 
+                            id: 'v37', 
+                            titulo: 'O Senhor dos Anéis: A Sociedade do Anel', 
+                            categoria: 'Fantasia', 
+                            url: 'https://www.youtube.com/embed/V75dMMIW2B4', 
+                            ano: 2001, 
+                            duracao: '2:58:00', 
+                            avaliacao: 4.9,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BN2EyZjM3NzUtNWUzMi00MTgxLWI0NTctMzY4M2VlOTdjZWRiXkEyXkFqcGdeQXVyNDUzOTQ5MjY@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v38', 
+                            titulo: 'Harry Potter e a Pedra Filosofal', 
+                            categoria: 'Fantasia', 
+                            url: 'https://www.youtube.com/embed/VyHV0BRtdxo', 
+                            ano: 2001, 
+                            duracao: '2:32:00', 
+                            avaliacao: 4.7,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BNjQ3NWNlNmQtMTE5ZS00MDdmLTlkZjUtZTBlM2UxMGFiMTU3XkEyXkFqcGdeQXVyNjUwNzk3NDc@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v39', 
+                            titulo: 'Alice no País das Maravilhas', 
+                            categoria: 'Fantasia', 
+                            url: 'https://www.youtube.com/embed/9POCgSRVvf0', 
+                            ano: 2010, 
+                            duracao: '1:48:00', 
+                            avaliacao: 4.0,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTMwNjAxMTc0Nl5BMl5BanBnXkFtZTcwODc3ODk5Mg@@._V1_FMjpg_UX1000_.jpg'
+                        },
+                        { 
+                            id: 'v40', 
+                            titulo: 'O Labirinto do Fauno', 
+                            categoria: 'Fantasia', 
+                            url: 'https://www.youtube.com/embed/E7XGNPXdlGQ', 
+                            ano: 2006, 
+                            duracao: '1:58:00', 
+                            avaliacao: 4.8,
+                            capa: 'https://m.media-amazon.com/images/M/MV5BMTU3ODg2NjQ5NF5BMl5BanBnXkFtZTcwMDEwODgzMQ@@._V1_FMjpg_UX1000_.jpg'
+                        }
+                    ];
+                    
+                    this.carregado = true;
+                    this.renderizarTudo();
+                } catch (erro) {
+                    console.error('Erro ao carregar filmes:', erro);
+                    this.mostrarErro('Não foi possível carregar os filmes.');
+                } finally {
+                    this.esconderCarregando();
+                }
+            }
+
+            criarInterface() {
+                document.getElementById('app').innerHTML = `
+                    <header class="header" role="banner">
+                        <div class="logo" aria-label="CineFlix - Catálogo Completo"><i class="fas fa-film" aria-hidden="true"></i> CineFlix</div>
+                        <nav class="navigation" id="navMenu" aria-label="Navegação principal"></nav>
+                        <div class="user-menu">
+                            <div class="search-container">
+                                <input type="text" class="search-bar" placeholder="Buscar filmes..." aria-label="Buscar filmes">
+                                <div class="search-suggestions" role="listbox" aria-label="Sugestões de busca"></div>
+                            </div>
+                            <div class="user-avatar" aria-label="Perfil do usuário"><i class="fas fa-user"></i></div>
+                        </div>
+                    </header>
+                    <main class="main-content" role="main">
+                        <div class="loading" id="loadingIndicator" aria-live="polite">
+                            <i class="fas fa-spinner" aria-hidden="true"></i> Carregando nosso catálogo completo...
+                        </div>
+                        <div id="contentArea" style="display:none"></div>
+                    </main>
+                    <div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+                        <div class="modal-content">
+                            <span class="close-modal" aria-label="Fechar vídeo">&times;</span>
+                            <div class="video-player" id="videoPlayer"></div>
+                        </div>
+                    </div>
+                `;
+                this.renderizarMenu();
+            }
+
+            renderizarMenu() {
+                const nav = document.getElementById('navMenu');
+                nav.innerHTML = `
+                    <button class="nav-btn active" data-categoria="all" aria-current="page"><i class="fas fa-home" aria-hidden="true"></i> Início</button>
+                    <button class="nav-btn" data-categoria="favoritos"><i class="fas fa-heart" aria-hidden="true"></i> Favoritos</button>
+                    ${this.categorias.map(c => `<button class="nav-btn" data-categoria="${c}">${c}</button>`).join('')}
+                `;
+            }
+
+            renderizarTudo() {
+                const destaque = this.filmes[0] || null;
+                const content = document.getElementById('contentArea');
+                content.innerHTML = `
+                    <section class="hero-banner" aria-label="Filme em destaque">
+                        <div class="featured-movie">
+                            <h2 class="featured-title" id="featuredTitle">${destaque?.titulo || 'Carregando...'}</h2>
+                            ${destaque ? `
+                                <div class="featured-info">
+                                    <span>${destaque.ano}</span>
+                                    <span>${destaque.duracao}</span>
+                                    <span>${destaque.categoria}</span>
+                                    <span class="dubbed-badge">DUBLADO</span>
+                                    <div class="rating" aria-label="Avaliação: ${destaque.avaliacao} de 5 estrelas">
+                                        ${this.renderizarEstrelas(destaque.avaliacao)}
+                                    </div>
+                                </div>
+                                <div class="featured-actions">
+                                    <button class="play-btn" data-url="${destaque.url}" aria-label="Assistir ${destaque.titulo}">
+                                        <i class="fas fa-play" aria-hidden="true"></i> Assistir Agora
+                                    </button>
+                                    <button class="favorite-btn ${this.favoritos.has(destaque.id) ? 'active' : ''}" data-movie-id="${destaque.id}" aria-label="${this.favoritos.has(destaque.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}">
+                                        <i class="fas fa-heart" aria-hidden="true"></i> ${this.favoritos.has(destaque.id) ? 'Favoritado' : 'Favoritar'}
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </section>
+                    <div class="filters" aria-label="Filtros de filmes">
+                        <select class="filter-select" id="filterCategory" aria-label="Filtrar por categoria">
+                            <option value="all">Todas as categorias</option>
+                            ${this.categorias.map(c => `<option value="${c}">${c}</option>`).join('')}
+                        </select>
+                        <select class="filter-select" id="filterYear" aria-label="Filtrar por ano">
+                            <option value="all">Todos os anos</option>
+                            ${[...new Set(this.filmes.map(f => f.ano))].sort((a, b) => b - a).map(a => `<option value="${a}">${a}</option>`).join('')}
+                        </select>
+                        <select class="filter-select" id="filterDuration" aria-label="Filtrar por duração">
+                            <option value="all">Todas as durações</option>
+                            <option value="short">Até 1h30</option>
+                            <option value="medium">1h30 a 2h30</option>
+                            <option value="long">Mais de 2h30</option>
+                        </select>
+                    </div>
+                    <section class="movies-section" aria-labelledby="featuredMoviesTitle">
+                        <h2 class="section-title" id="featuredMoviesTitle"><i class="fas fa-fire" aria-hidden="true"></i> Filmes em Destaque</h2>
+                        <div class="movies-grid" id="moviesGrid"></div>
+                    </section>
+                    ${this.categorias.map(cat => `
+                        <section class="category-section" data-categoria="${cat}" aria-labelledby="category-${cat}">
+                            <h2 class="section-title" id="category-${cat}"><i class="fas fa-tag" aria-hidden="true"></i> ${cat}</h2>
+                            <div class="movies-row" id="row-${cat}"></div>
+                        </section>
+                    `).join('')}
+                `;
+
+                this.renderizarGradePrincipal();
+                this.renderizarCategorias();
+                content.style.display = 'block';
+            }
+
+            renderizarEstrelas(avaliacao) {
+                let estrelas = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= Math.floor(avaliacao)) {
+                        estrelas += '<i class="fas fa-star star" aria-hidden="true"></i>';
+                    } else if (i - 0.5 <= avaliacao) {
+                        estrelas += '<i class="fas fa-star-half-alt star" aria-hidden="true"></i>';
+                    } else {
+                        estrelas += '<i class="far fa-star star" aria-hidden="true"></i>';
+                    }
+                }
+                return estrelas;
+            }
+
+            renderizarGradePrincipal() {
+                const grid = document.getElementById('moviesGrid');
+                const filmesFiltrados = this.aplicarFiltros(this.filmes.slice(0, 12));
+                grid.innerHTML = filmesFiltrados.map(f => this.criarCard(f)).join('');
+            }
+
+            renderizarCategorias() {
+                this.categorias.forEach(cat => {
+                    const container = document.getElementById(`row-${cat}`);
+                    const filmesCat = this.aplicarFiltros(this.filmes.filter(f => f.categoria === cat).slice(0, 8));
+                    container.innerHTML = filmesCat.length
+                        ? filmesCat.map(f => this.criarCard(f)).join('')
+                        : `<div class="empty-state"><i class="fas fa-film"></i><p>Nenhum filme nesta categoria.</p></div>`;
+                });
+            }
+
+            criarCard(filme) {
+                const favorito = this.favoritos.has(filme.id);
+                return `
+                    <div class="movie-card" data-movie-id="${filme.id}" role="article" aria-labelledby="title-${filme.id}">
+                        <div class="movie-frame">
+                            <div class="movie-poster">
+                                <img src="${filme.capa}" 
+                                     alt="Capa do filme ${filme.titulo}"
+                                     onerror="this.onerror=null; this.src='https://via.placeholder.com/300x450/111122/7a00ff?text=SEM+IMAGEM';">
+                                <div class="movie-overlay">
+                                    <button class="play-movie-btn" data-url="${filme.url}" aria-label="Assistir ${filme.titulo}">
+                                        <i class="fas fa-play" aria-hidden="true"></i> Assistir
+                                    </button>
+                                    <button class="favorite-movie-btn ${favorito ? 'active' : ''}" data-movie-id="${filme.id}" aria-label="${favorito ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}">
+                                        <i class="fas fa-heart" aria-hidden="true"></i> ${favorito ? 'Favoritado' : 'Favoritar'}
+                                    </button>
+                                    <button class="info-btn" aria-label="Mais informações sobre ${filme.titulo}"><i class="fas fa-info-circle" aria-hidden="true"></i> Detalhes</button>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="movie-title" id="title-${filme.id}">${filme.titulo}</h3>
+                        <div class="movie-details">
+                            <span class="movie-year">${filme.ano}</span>
+                            <span class="dubbed-badge">DUBLADO</span>
+                        </div>
+                        <div class="rating" aria-label="Avaliação: ${filme.avaliacao} de 5 estrelas">
+                            ${this.renderizarEstrelas(filme.avaliacao)}
+                        </div>
+                    </div>
+                `;
+            }
+
+            adicionarEventos() {
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.nav-btn')) {
+                        const btn = e.target.closest('.nav-btn');
+                        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        this.aplicarFiltro(btn.dataset.categoria);
+                        return;
+                    }
+
+                    const playBtn = e.target.closest('.play-btn, .play-movie-btn');
+                    if (playBtn) {
+                        this.abrirVideo(playBtn.dataset.url);
+                        return;
+                    }
+
+                    const favBtn = e.target.closest('.favorite-btn, .favorite-movie-btn');
+                    if (favBtn) {
+                        this.alternarFavorito(favBtn.dataset.movieId, favBtn);
+                        return;
+                    }
+
+                    const sug = e.target.closest('.suggestion-item');
+                    if (sug) {
+                        this.abrirVideo(sug.dataset.url);
+                        document.querySelector('.search-bar').value = '';
+                        document.querySelector('.search-suggestions').classList.remove('active');
+                        return;
+                    }
+
+                    if (e.target.closest('.close-modal') || e.target.id === 'videoModal') {
+                        this.fecharVideo();
+                    }
+                });
+
+                const searchBar = document.querySelector('.search-bar');
+                let timeout;
+                searchBar.addEventListener('input', (e) => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => this.pesquisar(e.target.value), 300);
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.search-container')) {
+                        document.querySelector('.search-suggestions').classList.remove('active');
+                    }
+                });
+
+                // Eventos para filtros
+                document.addEventListener('change', (e) => {
+                    if (e.target.matches('.filter-select')) {
+                        this.filtros[e.target.id.replace('filter', '').toLowerCase()] = e.target.value;
+                        this.renderizarTudo();
+                    }
+                });
+
+                // Eventos de teclado
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        this.fecharVideo();
+                    }
+                });
+            }
+
+            aplicarFiltros(filmes) {
+                return filmes.filter(filme => {
+                    // Filtro de categoria
+                    if (this.filtros.categoria !== 'all' && filme.categoria !== this.filtros.categoria) {
+                        return false;
+                    }
+                    
+                    // Filtro de ano
+                    if (this.filtros.ano !== 'all' && filme.ano.toString() !== this.filtros.ano) {
+                        return false;
+                    }
+                    
+                    // Filtro de duração
+                    if (this.filtros.duracao !== 'all') {
+                        const horas = parseFloat(filme.duracao.split(':')[0]);
+                        if (this.filtros.duracao === 'short' && horas > 1.5) return false;
+                        if (this.filtros.duracao === 'medium' && (horas <= 1.5 || horas > 2.5)) return false;
+                        if (this.filtros.duracao === 'long' && horas <= 2.5) return false;
+                    }
+                    
+                    return true;
+                });
+            }
+
+            aplicarFiltro(categoria) {
+                if (categoria === 'all') {
+                    this.renderizarTudo();
+                } else if (categoria === 'favoritos') {
+                    this.mostrarFavoritos();
+                } else {
+                    const filmes = this.filmes.filter(f => f.categoria === categoria);
+                    this.mostrarResultados(`Filmes de ${categoria}`, filmes);
+                }
+            }
+
+            pesquisar(termo) {
+                if (!termo.trim()) {
+                    this.renderizarTudo();
+                    return;
+                }
+                const res = this.filmes.filter(f => f.titulo.toLowerCase().includes(termo.toLowerCase()));
+                this.mostrarResultados(`Resultados para "${termo}"`, res);
+                this.atualizarSugestoes(res.slice(0, 5));
+            }
+
+            atualizarSugestoes(resultados) {
+                const container = document.querySelector('.search-suggestions');
+                container.innerHTML = resultados.length
+                    ? resultados.map(f => `
+                        <div class="suggestion-item" data-url="${f.url}" role="option" aria-selected="false">
+                            <img src="${f.capa}" 
+                                 onerror="this.onerror=null; this.src='https://via.placeholder.com/40x60/444466/999?text=NF';">
+                            <div class="suggestion-info">
+                                <div class="suggestion-title">${f.titulo}</div>
+                                <div class="suggestion-category">${f.categoria} • ${f.ano} • DUBLADO</div>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<div class="suggestion-item"><div class="suggestion-info"><div>Nada encontrado</div></div></div>';
+                container.classList.add('active');
+            }
+
+            mostrarFavoritos() {
+                const favoritos = this.filmes.filter(f => this.favoritos.has(f.id));
+                this.mostrarResultados('Meus Favoritos', favoritos);
+            }
+
+            mostrarResultados(titulo, filmes) {
+                const content = document.getElementById('contentArea');
+                content.innerHTML = `
+                    <section class="search-results" aria-labelledby="searchResultsTitle">
+                        <h2 class="section-title" id="searchResultsTitle">${titulo} (${filmes.length})</h2>
+                        <div class="movies-grid">
+                            ${filmes.length
+                                ? filmes.map(f => this.criarCard(f)).join('')
+                                : '<div class="empty-state"><i class="fas fa-film"></i><p>Nenhum filme encontrado.</p></div>'
+                            }
+                        </div>
+                    </section>
+                `;
+                content.style.display = 'block';
+            }
+
+            alternarFavorito(id, botao) {
+                if (this.favoritos.has(id)) {
+                    this.favoritos.delete(id);
+                    botao.classList.remove('active');
+                    botao.innerHTML = '<i class="fas fa-heart"></i> Favoritar';
+                    botao.setAttribute('aria-label', 'Adicionar aos favoritos');
+                } else {
+                    this.favoritos.add(id);
+                    botao.classList.add('active');
+                    botao.innerHTML = '<i class="fas fa-heart"></i> Favoritado';
+                    botao.setAttribute('aria-label', 'Remover dos favoritos');
+                }
+                this.salvarFavoritos();
+            }
+
+            salvarFavoritos() {
+                localStorage.setItem('cineflix_favoritos', JSON.stringify([...this.favoritos]));
+            }
+
+            carregarFavoritos() {
+                const salvos = localStorage.getItem('cineflix_favoritos');
+                if (salvos) this.favoritos = new Set(JSON.parse(salvos));
+            }
+
+            abrirVideo(url) {
+                document.getElementById('videoPlayer').innerHTML = `<iframe src="${url}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen title="Player de vídeo"></iframe>`;
+                document.getElementById('videoModal').style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                document.getElementById('videoModal').setAttribute('aria-hidden', 'false');
+            }
+
+            fecharVideo() {
+                document.getElementById('videoModal').style.display = 'none';
+                document.getElementById('videoPlayer').innerHTML = '';
+                document.body.style.overflow = 'auto';
+                document.getElementById('videoModal').setAttribute('aria-hidden', 'true');
+            }
+
+            mostrarCarregando() {
+                document.getElementById('loadingIndicator').style.display = 'flex';
+            }
+
+            esconderCarregando() {
+                document.getElementById('loadingIndicator').style.display = 'none';
+            }
+
+            mostrarErro(msg) {
+                const content = document.getElementById('contentArea');
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h2>${msg}</h2>
+                        <button class="play-btn" onclick="location.reload()">
+                            <i class="fas fa-redo"></i> Recarregar
+                        </button>
+                    </div>
+                `;
+                content.style.display = 'block';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new CineFlixApp();
+            app.iniciar();
+        });
+    </script>
+</body>
+</html>
